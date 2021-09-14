@@ -1,0 +1,122 @@
+# Welcome to the ipscanner wiki!
+There's documentation of ipscanner usage.
+
+# Classes
+## PingResult
+PingResult class is used to store a ping result and includes the following fields:
+1. `address` - IP v4 address
+2. `available` - Is IP available
+3. `ping_ms` - Ping (milliseconds).
+
+## ScanResult
+ScanResult class is used to store a scan result and includes the following fields:
+1. `address` - IP v4 address
+2. `available` - Is IP available
+3. `mac` - MAC address
+4. `vendor_name` - Name of device vendor
+5. `device_name` - Name of device
+6. `ping_ms` - Ping (milliseconds).
+
+***
+
+# Functions
+## parse_addresses
+Parses string to IPv4 range.
+
+**Parameters**:
+1. `addresses` - Addresses string. Example: 192.168.1.0.192.168.1.255,8.8.8.8
+
+**Return**:
+Generator of strings with IPv4s.
+
+## print_result
+Printing result of scan to console.
+
+**Parameters**:
+1. `result` - ScanResult object.
+2. `colorized` - Colorize output. Disable, if the output is not in the correct format.
+
+## ping
+Pings address.
+
+**Parameters**:
+1. `address` - IP v4 address.
+2. `packets_count` - Packets count.
+3. `ping_timeout` - Timeout (milliseconds).
+
+**Return**:
+PingResult object.
+
+## scan
+Scans IP v4 address.
+
+**Parameters**:
+1. `address` - Address.
+2. `packets_count` - Ping packets count.
+3. `ping_timeout` - Ping timeout (milliseconds).
+
+**Return**:
+ScanResult object.
+
+## scan_range
+Scans IP v4 addresses.
+
+Verbosity codes:
+0: None.
+1: Only available addresses.
+2: Only not available addresses.
+3: All addresses.
+
+**Parameters**:
+1. `addresses` - Iterable object with addresses (strings).
+2. `packets_count` - Ping packets count.
+3. `ping_timeout` - Ping timeout (milliseconds).
+4. `verbosity` - Verbosity.
+5. `colorized` - Colorized output.
+
+**Return**:
+List of dictionaries with results.
+
+# Console usage
+```
+usage: ipscanner.py [-h] [-v --verbosity] [-p --packets-count]
+                    [-t --ping-timeout] [--non-colorized]
+                    addresses
+
+Scans IPv4 addresses for availability.
+
+positional arguments:
+  addresses           Addresses for scan.
+
+optional arguments:
+  -h, --help          show this help message and exit
+  -v --verbosity      Verbosity. 0: None. 1: Only available addresses. 2: Only
+                      not available addresses. 3: All addresses.
+  -p --packets-count  Ping packets count.
+  -t --ping-timeout   Ping timeout (milliseconds).
+  --non-colorized     Not colorize output. (Use if the output is not in the
+                      correct format.)
+```
+**Example**:
+`python ipscanner.py 192.168.1.0-192.168.1.255,8.8.8.8 -t 200 -v 1`
+
+Sample output:
+```
+IPv4: 192.168.1.1          | Available: YES      | MAC: a8:5e:45:2a:37:e8      | Vendor name: ASUSTek COMPUTER INC.          | Device name: router.asus.com      | Ping: 3.85ms
+IPv4: 192.168.1.53         | Available: YES      | MAC: 78:44:76:81:40:c2      | Vendor name: None                           | Device name: User-PS              | Ping: 112.12ms
+IPv4: 192.168.1.96         | Available: YES      | MAC: 80:91:33:cc:9d:2d      | Vendor name: AzureWave Technology Inc.      | Device name: Molney-Laptop        | Ping: 0.02ms
+IPv4: 8.8.8.8              | Available: YES      | MAC: None                   | Vendor name: None                           | Device name: None                 | Ping: 9.16ms
+```
+
+# Python usage
+**Example**:
+```
+import ipscanner
+ipscanner.scan_range(['192.168.1.1', '8.8.8.8'], ping_timeout=500, verbosity=3)
+```
+
+Sample output:
+```
+IPv4: 192.168.1.1          | Available: YES      | MAC: a8:5e:45:2a:37:e8      | Vendor name: ASUSTek COMPUTER INC.          | Device name: router.asus.com      | Ping: 1.36ms
+IPv4: 8.8.8.8              | Available: YES      | MAC: None                   | Vendor name: None                           | Device name: None                 | Ping: 11.07ms
+```
